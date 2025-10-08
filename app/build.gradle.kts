@@ -52,12 +52,14 @@ android {
             path = file("${rootDir}/jni/CMakeLists.txt")
             // version can be overridden by Android Studio
             val opencvDir = project.findProperty("opencv.dir") as String?
-            arguments("-DANDROID_STL=c++_shared")
+            // Kotlin DSL: use the arguments list rather than Groovy-style function
+            val cmakeArgs = mutableListOf("-DANDROID_STL=c++_shared")
             if (!opencvDir.isNullOrBlank()) {
-                arguments("-DOpenCV_DIR=${opencvDir}")
+                cmakeArgs += "-DOpenCV_DIR=${opencvDir}"
             } else {
                 println("WARNING: 'opencv.dir' not set. Set it in gradle.properties -> opencv.dir=")
             }
+            arguments += cmakeArgs
         }
     }
 
