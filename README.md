@@ -1,127 +1,94 @@
-# 🎥 Edge Viewer - Real-time Computer Vision
+# 🎥 Edge Viewer – Real-time Computer Vision
 
-A cutting-edge computer vision application featuring real-time Canny edge detection across multiple platforms. Experience live camera processing at up to 60 FPS with advanced algorithms.
+A minimal Android + OpenCV + OpenGL ES pipeline with a companion TypeScript web viewer. Camera frames are processed in native C++ and rendered in real time on device, while a lightweight web app displays sample outputs and live stats.
 
-## 🚀 Quick Start
+## ✅ Features Implemented
 
-### Web Application
+**Android**
+- Camera2 preview on `TextureView` with continuous capture.
+- JNI bridge to native C++ running OpenCV Canny edge detection or grayscale conversion (`NativeBridge.processFrame`).
+- OpenGL ES 2.0 renderer (`gl` module) that streams processed frames to a fullscreen texture.
+- UI toggles to switch between raw and edge-processed output plus on-screen FPS counter.
+- Embedded NanoHTTPD server that exposes `/stats` and `/frame.jpg` for the web client or polling tools.
 
+**Web**
+- TypeScript viewer (`web/index.html` + `src/index.ts`) that polls the Android device or receives frames through WebSocket.
+- DOM overlay for live FPS and resolution readouts.
+- Buildable via `npm install && npm run build`, producing deployable assets in `dist/`.
+
+Bonus touches include optional WebSocket broadcasting, a raw/edge toggle, and `setup_adb.sh` to quickly reverse ports for local testing.
+
+## 📸 Screenshots
+
+Place your captured screenshots in `docs/screenshots/` (JPEG or PNG) and update the table below once they are committed.
+
+| Scenario | Preview |
+| --- | --- |
+| Android device sending frames, web viewer polling | `docs/screenshots/web-viewer-edge-1.png` |
+| Edge toggle comparison | `docs/screenshots/web-viewer-edge-2.png` |
+
+> Replace the placeholder paths with your actual image filenames before publishing.
+
+## ⚙ Setup & Dependencies
+
+### Android prerequisites
+1. Install Android Studio (Giraffe/Koala or newer) with SDK 34, build tools, and the **NDK**.
+2. Download the OpenCV Android SDK (4.x) from [opencv.org/releases](https://opencv.org/releases/) and extract it.
+3. In the project root create/update `gradle.properties` with the absolute path to the OpenCV native directory:
+   ```
+   opencv.dir=/absolute/path/to/OpenCV-android-sdk/sdk/native/jni
+   ```
+4. (Optional) When sending frames to the local web server, set the host machine URL:
+   ```
+   web.server.url=http://192.168.1.10:8080
+   ```
+5. Sync Gradle, connect a physical Android device, and run the `app` module. Use `adb reverse tcp:8081 tcp:8081` (or `./setup_adb.sh`) so the device can reach the desktop web server during local testing.
+
+### Web viewer
 ```bash
 cd web
 npm install
-npm run build && npm run build-server
-npm start
+npm run build        # compile both client and server TypeScript
+npm start            # node dist/server.js (serves http://localhost:8080)
 ```
 
-**Available Endpoints:**
-- `http://localhost:8080` - **Modern React UI** with Framer Motion animations
-- `http://localhost:8080?mode=poll` - Simple polling viewer for Android streams  
-- `http://localhost:8080/mac` - Mac camera with basic edge detection
-- `http://localhost:8080/mac-opencv` - Mac camera with OpenCV.js (recommended)
+Available endpoints:
+- `http://localhost:8080/` – simple polling viewer (query `?mode=ws` for WebSocket mode).
+- `http://localhost:8080/mac` and `/mac-opencv` – optional browser demos for laptop cameras.
 
-### Android Application
+The Android app posts JPEG frames to `POST /frame` and uses `/stats` for FPS metadata; the server re-broadcasts frames over WebSocket and serves cached JPEGs at `/frame.jpg`.
 
-**Prerequisites:**
-1. Ensure `opencv.dir` in `gradle.properties` points to OpenCV SDK's `sdk/native/jni`
-2. Sync Gradle project
-3. Run on Android device
+## 🧠 Architecture Overview
 
-**For web polling mode:**
-```bash
-adb reverse tcp:8081 tcp:8081
-```
+**Frame flow**
+1. **Capture** – `MainActivity` configures Camera2 with a `TextureView` preview and an `ImageReader` (`YUV_420_888`) listener.
+2. **Conversion** – Each `ImageReader` frame is converted to ARGB in Kotlin (`app/util/Yuv.kt`) and written into an input `Bitmap`.
+3. **Native processing** – `NativeBridge.processFrame` hands the bitmap pair to C++ (`jni/src/bitmap_processing.cpp`) where OpenCV performs grayscale or Canny edge detection.
+4. **Rendering** – The processed bitmap is uploaded to an OpenGL texture via the `gl` module (`EdgeRenderer`) and displayed in real time on a `GLSurfaceView`.
+5. **Bridge to web** – The Android side exposes FPS + JPEG endpoints through `TinyServer`, while an optional HTTP POST sends base64 frames to the Node/TypeScript server (`web/src/server.ts`). The web client renders frames and overlays stats, demonstrating native-to-web integration.
 
-Minimal, real-time edge detection pipeline:
-- Android Camera2 preview on `TextureView`
-- Frames sent to native C++ via JNI; processed with OpenCV (Canny / Grayscale)
-- Processed output rendered via OpenGL ES 2.0 (texture) on `GLSurfaceView`
-- Simple TypeScript web page shows a static processed frame + stats
+**Modules**
+- `/app` – Kotlin UI, Camera2 pipeline, JNI glue, embedded HTTP server.
+- `/jni` – CMake project producing `libedgeproc.so`, containing all OpenCV logic.
+- `/gl` – Reusable OpenGL ES 2.0 renderer and shader helpers.
+- `/web` – TypeScript client + Express/WS server for viewing and testing frames.
 
-## Project Layout
-- `app` — Android app (Kotlin) for camera + UI + JNI glue
-- `jni` — C++ sources and CMake that link against OpenCV
-- `gl` — Android library module with GLSurfaceView renderer and shaders
-- `web` — Minimal TypeScript viewer (builds to `dist/`)
+## 🚀 Quick Start (summary)
 
-## Requirements
-- Android Studio (Giraffe/Koala or newer)
-- Android SDK + NDK installed
-- OpenCV Android SDK (4.x)
-  - Download from https://opencv.org/releases/
-  - Extract and note the native CMake config path: `OpenCV-android-sdk/sdk/native/jni`
+| Target | Command |
+| --- | --- |
+| Android app | Open in Android Studio → set `opencv.dir` → run on device |
+| Web viewer | `cd web && npm install && npm run build && npm start` |
+| Polling bridge | Ensure `adb reverse tcp:8081 tcp:8081` is active |
 
-## Quick Start (Android)
-1. Clone this repo.
-2. Set the OpenCV path in `gradle.properties`:
-   - `opencv.dir=/absolute/path/to/OpenCV-android-sdk/sdk/native/jni`
-3. Open the project in Android Studio.
-4. Build and run on a physical device (camera permission required).
+## Known Trade-offs / Next Steps
+- `ImageReader` → bitmap conversion is CPU-bound but adequate for the 10–15 FPS target; migrating to direct YUV buffers in C++ would improve throughput.
+- OpenGL uploads a full bitmap each frame; advanced optimization (PBOs/external textures) left out for clarity.
+- Extend `EdgeRenderer` shaders to add invert/grayscale variations or implement additional web diagnostics as future work.
 
-If CMake fails to find OpenCV, double‑check `opencv.dir`.
-
-## Controls
-- Toggle “Edge” in the top bar to switch:
-  - ON: Canny edge map (grayscale)
-  - OFF: Plain grayscale
-- FPS counter updates once per second (approximate, based on processed frames).
-
-## Implementation Notes
-- Camera input: `TextureView` + Camera2 preview stream.
-- Frame grab: periodic `getBitmap()` from `TextureView` to obtain ARGB_8888 frames.
-  - This is simple but CPU‑heavy; sufficient for 10–15 FPS on modern devices.
-  - For higher throughput, switch to `ImageReader` (YUV_420_888) and pass planes to JNI.
-- JNI processing: `jni/src/bitmap_processing.cpp`
-  - Converts RGBA → Gray, runs Canny (thresholds 80/150), returns RGBA output.
-  - Uses `AndroidBitmap_*` to access bitmap pixels.
-- OpenGL rendering: `gl` module
-  - Fullscreen quad with a single texture sample; uploads processed `Bitmap` via `GLUtils.tex(Sub)Image2D`.
-
-## Web Viewer + Live Bridge
-- Location: `web/`
-- Install deps and build: `npm install && npm run build`
-- Start server: `npm start` (serves `index.html` and hosts a WebSocket on `/ws`)
-- Open http://localhost:8080 in your browser to see live frames.
-
-### Extras (macOS camera tests)
-- Local camera via browser (no Android required):
-  - http://localhost:8080/mac — Simple `getUserMedia` page
-  - http://localhost:8080/mac-opencv — `getUserMedia` + OpenCV.js demo
-- These pages help validate your browser + permissions quickly.
-
-### Send frames from Android
-1. Ensure your dev machine and device are on the same LAN.
-2. Find your machine IP (e.g., `192.168.1.10`).
-3. Set in `gradle.properties`:
-   - `web.server.url=http://192.168.1.10:8080`
-4. Build + run the app. The app posts JPEG frames to `POST /frame` roughly 2 FPS. The server broadcasts to browser clients via WebSocket.
-
-## Known Trade‑offs / Next Steps
-- `TextureView.getBitmap()` is simple but not the most efficient. Using `ImageReader` and direct ByteBuffer to JNI would reduce copies and improve FPS.
-- OpenGL uploads a full bitmap per frame; using PBOs or external textures could further optimize.
-- You can extend shaders to implement grayscale/invert in GL as a bonus.
-- Included: tiny HTTP/WS bridge in `web/src/server.ts` for live frames.
-
-## ADB Helper
-- Use `./setup_adb.sh` to set up/restart adb reverse for poll mode:
-  - `./setup_adb.sh` will run `adb reverse tcp:8081 tcp:8081`
-
-## Architecture Summary
-- Kotlin (UI + Camera): `app/`
-- JNI Bridge: `app/src/main/java/com/edgeviewer/app/NativeBridge.kt`
-- C++ (OpenCV): `jni/src/*.cpp` via `jni/CMakeLists.txt`
-- GL Renderer: `gl/src/main/java/com/edgeviewer/gl/*`
-- Web: `web/`
-
-## Build Tips
-- If you have multiple ABIs in your OpenCV SDK, ensure they match your device ABI (e.g., `arm64-v8a`).
-- If you hit packaging conflicts with C++ runtime, keep only one STL (this project uses `c++_shared`).
-
-## Git Usage (Submission)
-- Commit logically: scaffold → renderer → JNI → camera → web → docs.
-- Push to a public repo (or private with access granted) and include screenshots/GIF in this README.
-
-## Screenshots
-- Add your device screenshots here once you run it.
+## Git Workflow
+- Keep commits focused (camera scaffold → JNI → GL → web → docs).
+- Push to a public or shareable private repo with screenshots included for the assessment reviewers.
 
 ---
-MIT‑style educational sample. For assessment only.
+MIT-style educational sample. For assessment only.
