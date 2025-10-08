@@ -1,5 +1,6 @@
 import http from 'http'
 import path from 'path'
+import fs from 'fs'
 import { fileURLToPath } from 'url'
 import express from 'express'
 import { WebSocketServer } from 'ws'
@@ -11,14 +12,25 @@ const app = express()
 app.use(express.json({ limit: '6mb' }))
 
 // Serve index.html and bundled client from the web root/dist
-const distDir = __dirname // compiled JS lives in dist
+const distDir = path.resolve(__dirname, 'client') // Vite builds to dist/client
 const webRoot = path.resolve(__dirname, '..')
 
 // Serve static files from the web root so we can open extra HTML pages
 app.use(express.static(webRoot))
 
+// Serve the React app built by Vite
+app.use('/assets', express.static(path.join(distDir, 'assets')))
+
 app.get('/', (_req, res) => {
-  res.sendFile(path.join(webRoot, 'index.html'))
+  // Check if the Vite build exists, otherwise fall back to old index.html
+  const reactIndexPath = path.join(distDir, 'index.html')
+  const fallbackIndexPath = path.join(webRoot, 'index.html')
+  
+  if (fs.existsSync(reactIndexPath)) {
+    res.sendFile(reactIndexPath)
+  } else {
+    res.sendFile(fallbackIndexPath)
+  }
 })
 app.use('/dist', express.static(distDir))
 
