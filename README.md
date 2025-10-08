@@ -1,6 +1,12 @@
 # 🎥 Edge Viewer – Real-time Computer Vision
 
 A minimal Android + OpenCV + OpenGL ES pipeline with a companion TypeScript web viewer. Camera frames are processed in native C++ and rendered in real time on device, while a lightweight web app displays sample outputs and live stats.
+#Sample(with Button to toggle between:
+Raw camera feed
+Edge-detected output)
+
+<img width="2970" height="1772" alt="image" src="https://github.com/user-attachments/assets/d08abfeb-c4b0-4fc2-a7cf-9ee2d9498eea" />
+
 
 ## ✅ Features Implemented
 
