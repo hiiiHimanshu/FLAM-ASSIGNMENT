@@ -7,6 +7,8 @@ Raw camera feed
 Edge-detected output)
 
 <img width="2970" height="1772" alt="image" src="https://github.com/user-attachments/assets/d08abfeb-c4b0-4fc2-a7cf-9ee2d9498eea" />
+<img width="2970" height="1772" alt="image" src="https://github.com/user-attachments/assets/dd163f4e-fe8b-4b82-87a7-b75eab676536" />
+
 
 ## Sample screenshots
 <img width="3420" height="2214" alt="image" src="https://github.com/user-attachments/assets/4f7dab93-8b5a-4fea-837c-dfd8388eb850" />
