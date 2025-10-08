@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var glView: GLPreviewView
     private lateinit var txtFps: TextView
     private lateinit var switchEdge: Switch
+    private lateinit var switchRaw: Switch
 
     private var cameraDevice: CameraDevice? = null
     private var captureSession: CameraCaptureSession? = null
@@ -45,6 +46,7 @@ class MainActivity : ComponentActivity() {
     private var argbBuffer: IntArray? = null
 
     private val edgeEnabled = AtomicBoolean(true)
+    private val rawEnabled = AtomicBoolean(false)
 
     // Stats for HTTP server
     data class Stats(var fps: Double = 0.0, var width: Int = 0, var height: Int = 0)
@@ -65,6 +67,7 @@ class MainActivity : ComponentActivity() {
         glView = findViewById(R.id.glView)
         txtFps = findViewById(R.id.txtFps)
         switchEdge = findViewById(R.id.switchEdge)
+        switchRaw = findViewById(R.id.switchRaw)
 
         textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
@@ -75,9 +78,11 @@ class MainActivity : ComponentActivity() {
             override fun onSurfaceTextureUpdated(surface: SurfaceTexture) { }
         }
 
-        // Cache edge toggle off UI thread
+        // Cache toggles off UI thread
         switchEdge.setOnCheckedChangeListener { _, isChecked -> edgeEnabled.set(isChecked) }
         edgeEnabled.set(switchEdge.isChecked)
+        switchRaw.setOnCheckedChangeListener { _, isChecked -> rawEnabled.set(isChecked) }
+        rawEnabled.set(switchRaw.isChecked)
 
         if (hasCameraPermission()) {
             if (textureView.isAvailable) openCamera()
@@ -173,9 +178,9 @@ class MainActivity : ComponentActivity() {
                     }
                     inBmp!!.setPixels(argb, 0, w, 0, 0, w, h)
 
-                    val ok = NativeBridge.processFrame(inBmp!!, outBmp!!, edgeEnabled.get())
-                    if (ok) {
-                        glView.setFrame(outBmp.copy(outBmp.config, false))
+                    if (rawEnabled.get()) {
+                        // Show raw camera frame without JNI processing
+                        glView.setFrame(inBmp.copy(inBmp.config, false))
 
                         // Update stats/FPS
                         frameCount++
@@ -194,13 +199,42 @@ class MainActivity : ComponentActivity() {
                         // Prepare JPEG for poll endpoint
                         try {
                             val baos = ByteArrayOutputStream()
-                            outBmp.compress(Bitmap.CompressFormat.JPEG, 80, baos)
+                            inBmp.compress(Bitmap.CompressFormat.JPEG, 80, baos)
                             latestJpeg = baos.toByteArray()
                         } catch (_: Throwable) {}
 
-                        // Optional WS push
                         if (webServerUrl.isNotBlank()) {
-                            sendFrameToWeb(outBmp!!)
+                            sendFrameToWeb(inBmp)
+                        }
+                    } else {
+                        val ok = NativeBridge.processFrame(inBmp, outBmp!!, edgeEnabled.get())
+                        if (ok) {
+                            glView.setFrame(outBmp.copy(outBmp.config, false))
+
+                            // Update stats/FPS
+                            frameCount++
+                            val now = System.nanoTime()
+                            val elapsed = (now - lastFpsTs) / 1e9
+                            if (elapsed >= 1.0) {
+                                val fps = frameCount / elapsed
+                                frameCount = 0
+                                lastFpsTs = now
+                                latestStats = latestStats.copy(fps = fps, width = w, height = h)
+                                runOnUiThread { txtFps.text = "FPS: ${"%.1f".format(fps)}" }
+                            } else {
+                                latestStats = latestStats.copy(width = w, height = h)
+                            }
+
+                            // Prepare JPEG for poll endpoint
+                            try {
+                                val baos = ByteArrayOutputStream()
+                                outBmp.compress(Bitmap.CompressFormat.JPEG, 80, baos)
+                                latestJpeg = baos.toByteArray()
+                            } catch (_: Throwable) {}
+
+                            if (webServerUrl.isNotBlank()) {
+                                sendFrameToWeb(outBmp)
+                            }
                         }
                     }
                 } catch (t: Throwable) {

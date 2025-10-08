@@ -38,6 +38,22 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#FFFFFF"
+            android:text="Raw"/>
+
+        <Switch
+            android:id="@+id/switchRaw"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="false" />
+
+        <Space
+            android:layout_width="12dp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
             android:text="Edge"/>
 
         <Switch
@@ -48,4 +64,3 @@
     </LinearLayout>
 
 </FrameLayout>
-
