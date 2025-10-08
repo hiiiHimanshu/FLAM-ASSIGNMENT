@@ -1,0 +1,2 @@
+HTTP server listening on http://localhost:8080
+WebSocket endpoint ws://localhost:8080/ws
