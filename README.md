@@ -51,6 +51,12 @@ If CMake fails to find OpenCV, double‑check `opencv.dir`.
 - Start server: `npm start` (serves `index.html` and hosts a WebSocket on `/ws`)
 - Open http://localhost:8080 in your browser to see live frames.
 
+### Extras (macOS camera tests)
+- Local camera via browser (no Android required):
+  - http://localhost:8080/mac — Simple `getUserMedia` page
+  - http://localhost:8080/mac-opencv — `getUserMedia` + OpenCV.js demo
+- These pages help validate your browser + permissions quickly.
+
 ### Send frames from Android
 1. Ensure your dev machine and device are on the same LAN.
 2. Find your machine IP (e.g., `192.168.1.10`).
@@ -63,6 +69,10 @@ If CMake fails to find OpenCV, double‑check `opencv.dir`.
 - OpenGL uploads a full bitmap per frame; using PBOs or external textures could further optimize.
 - You can extend shaders to implement grayscale/invert in GL as a bonus.
 - Included: tiny HTTP/WS bridge in `web/src/server.ts` for live frames.
+
+## ADB Helper
+- Use `./setup_adb.sh` to set up/restart adb reverse for poll mode:
+  - `./setup_adb.sh` will run `adb reverse tcp:8081 tcp:8081`
 
 ## Architecture Summary
 - Kotlin (UI + Camera): `app/`

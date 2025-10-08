@@ -14,10 +14,21 @@ app.use(express.json({ limit: '6mb' }))
 const distDir = __dirname // compiled JS lives in dist
 const webRoot = path.resolve(__dirname, '..')
 
+// Serve static files from the web root so we can open extra HTML pages
+app.use(express.static(webRoot))
+
 app.get('/', (_req, res) => {
   res.sendFile(path.join(webRoot, 'index.html'))
 })
 app.use('/dist', express.static(distDir))
+
+// Convenience routes for camera demo pages
+app.get('/mac', (_req, res) => {
+  res.sendFile(path.join(webRoot, 'mac-camera.html'))
+})
+app.get('/mac-opencv', (_req, res) => {
+  res.sendFile(path.join(webRoot, 'mac-camera-opencv.html'))
+})
 
 // In-memory cache for latest frame (optional)
 let latestFrame: { image: string; w: number; h: number; ts: number } | null = null
@@ -58,4 +69,3 @@ server.listen(PORT, () => {
   console.log(`HTTP server listening on http://localhost:${PORT}`)
   console.log(`WebSocket endpoint ws://localhost:${PORT}/ws`)
 })
-
