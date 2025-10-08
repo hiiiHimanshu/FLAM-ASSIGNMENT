@@ -119,7 +119,13 @@
             <p>This demo processes video at up to 60 FPS using the same Canny edge detection algorithm as the Android version.</p>
         </div>
         
-        <button id="startBtn" onclick="initializeCamera()">Start Camera & Edge Detection</button>
+        <div style="margin:12px 0; display:flex; gap:16px; align-items:center; justify-content:center;">
+            <button id="startBtn">Start Camera & Edge Detection</button>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+                <input id="edgeToggle" type="checkbox" checked />
+                Edge detection
+            </label>
+        </div>
         
         <div id="error" role="alert"></div>
         
@@ -130,6 +136,6 @@
         </div>
     </div>
     
-    <script src="mac-camera-opencv.js"></script>
+    <script src="mac-camera-opencv.js" defer></script>
 </body>
 </html>
