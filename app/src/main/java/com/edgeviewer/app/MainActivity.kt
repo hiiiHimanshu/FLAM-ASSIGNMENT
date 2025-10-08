@@ -33,6 +33,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var txtFps: TextView
     private lateinit var switchEdge: Switch
     private lateinit var switchRaw: Switch
+    private lateinit var switchGlGray: Switch
+    private lateinit var switchInvert: Switch
 
     private var cameraDevice: CameraDevice? = null
     private var captureSession: CameraCaptureSession? = null
@@ -68,6 +70,8 @@ class MainActivity : ComponentActivity() {
         txtFps = findViewById(R.id.txtFps)
         switchEdge = findViewById(R.id.switchEdge)
         switchRaw = findViewById(R.id.switchRaw)
+        switchGlGray = findViewById(R.id.switchGlGray)
+        switchInvert = findViewById(R.id.switchInvert)
 
         textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
@@ -83,6 +87,10 @@ class MainActivity : ComponentActivity() {
         edgeEnabled.set(switchEdge.isChecked)
         switchRaw.setOnCheckedChangeListener { _, isChecked -> rawEnabled.set(isChecked) }
         rawEnabled.set(switchRaw.isChecked)
+        val effectListener = { _: Any, _: Boolean -> updateEffectMode() }
+        switchGlGray.setOnCheckedChangeListener(effectListener)
+        switchInvert.setOnCheckedChangeListener(effectListener)
+        updateEffectMode()
 
         if (hasCameraPermission()) {
             if (textureView.isAvailable) openCamera()
@@ -101,6 +109,17 @@ class MainActivity : ComponentActivity() {
         ).also {
             try { it.start(fi.iki.elonen.NanoHTTPD.SOCKET_READ_TIMEOUT, false) } catch (_: Exception) {}
         }
+    }
+    private fun updateEffectMode() {
+        val gray = switchGlGray.isChecked
+        val inv = switchInvert.isChecked
+        val mode = when {
+            gray && inv -> 3
+            gray -> 1
+            inv -> 2
+            else -> 0
+        }
+        glView.setEffectMode(mode)
     }
 
     override fun onDestroy() {

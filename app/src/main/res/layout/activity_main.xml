@@ -61,6 +61,37 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true" />
+        <Space
+            android:layout_width="12dp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:text="GL Gray"/>
+
+        <Switch
+            android:id="@+id/switchGlGray"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="false" />
+
+        <Space
+            android:layout_width="12dp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:text="Invert"/>
+
+        <Switch
+            android:id="@+id/switchInvert"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="false" />
     </LinearLayout>
 
 </FrameLayout>

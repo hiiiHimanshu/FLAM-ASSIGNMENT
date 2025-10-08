@@ -22,5 +22,8 @@ class GLPreviewView @JvmOverloads constructor(
     fun setFrame(bitmap: Bitmap) {
         renderer.setFrame(bitmap)
     }
-}
 
+    fun setEffectMode(mode: Int) {
+        renderer.setEffectMode(mode)
+    }
+}

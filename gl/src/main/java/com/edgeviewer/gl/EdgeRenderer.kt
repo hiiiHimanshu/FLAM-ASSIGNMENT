@@ -38,6 +38,8 @@ class EdgeRenderer : GLSurfaceView.Renderer {
     private val nextBitmap = AtomicReference<Bitmap?>(null)
     private var texWidth = 0
     private var texHeight = 0
+    private var uMode = 0
+    private var effectMode = 0 // 0=normal,1=gray,2=invert,3=gray+invert
 
     fun setFrame(bitmap: Bitmap) {
         // Replace any previous pending bitmap
@@ -58,8 +60,24 @@ class EdgeRenderer : GLSurfaceView.Renderer {
             precision mediump float;
             varying vec2 vTexCoord;
             uniform sampler2D uTexture;
+            uniform int uMode; // 0=normal,1=gray,2=invert,3=gray+invert
+            
+            vec3 toGray(vec3 c) {
+                float g = dot(c, vec3(0.299, 0.587, 0.114));
+                return vec3(g, g, g);
+            }
+            
             void main() {
-                gl_FragColor = texture2D(uTexture, vTexCoord);
+                vec4 color = texture2D(uTexture, vTexCoord);
+                vec3 rgb = color.rgb;
+                if (uMode == 1) {
+                    rgb = toGray(rgb);
+                } else if (uMode == 2) {
+                    rgb = vec3(1.0) - rgb;
+                } else if (uMode == 3) {
+                    rgb = vec3(1.0) - toGray(rgb);
+                }
+                gl_FragColor = vec4(rgb, color.a);
             }
         """.trimIndent()
 
@@ -67,6 +85,7 @@ class EdgeRenderer : GLSurfaceView.Renderer {
         aPosition = GLES20.glGetAttribLocation(program, "aPosition")
         aTexCoord = GLES20.glGetAttribLocation(program, "aTexCoord")
         uTexture = GLES20.glGetUniformLocation(program, "uTexture")
+        uMode = GLES20.glGetUniformLocation(program, "uMode")
 
         val textures = IntArray(1)
         GLES20.glGenTextures(1, textures, 0)
@@ -113,8 +132,18 @@ class EdgeRenderer : GLSurfaceView.Renderer {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
         GLES20.glUniform1i(uTexture, 0)
+        GLES20.glUniform1i(uMode, effectMode)
 
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
     }
-}
 
+    fun setEffectMode(mode: Int) {
+        // Clamp to supported range 0..3
+        val m = when {
+            mode < 0 -> 0
+            mode > 3 -> 3
+            else -> mode
+        }
+        effectMode = m
+    }
+}
