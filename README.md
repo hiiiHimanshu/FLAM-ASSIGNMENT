@@ -1,4 +1,35 @@
-# Edge Viewer — Android + OpenCV (C++) + OpenGL ES + Web
+# 🎥 Edge Viewer - Real-time Computer Vision
+
+A cutting-edge computer vision application featuring real-time Canny edge detection across multiple platforms. Experience live camera processing at up to 60 FPS with advanced algorithms.
+
+## 🚀 Quick Start
+
+### Web Application
+
+```bash
+cd web
+npm install
+npm run build && npm run build-server
+npm start
+```
+
+**Available Endpoints:**
+- `http://localhost:8080` - **Modern React UI** with Framer Motion animations
+- `http://localhost:8080?mode=poll` - Simple polling viewer for Android streams  
+- `http://localhost:8080/mac` - Mac camera with basic edge detection
+- `http://localhost:8080/mac-opencv` - Mac camera with OpenCV.js (recommended)
+
+### Android Application
+
+**Prerequisites:**
+1. Ensure `opencv.dir` in `gradle.properties` points to OpenCV SDK's `sdk/native/jni`
+2. Sync Gradle project
+3. Run on Android device
+
+**For web polling mode:**
+```bash
+adb reverse tcp:8081 tcp:8081
+```
 
 Minimal, real-time edge detection pipeline:
 - Android Camera2 preview on `TextureView`

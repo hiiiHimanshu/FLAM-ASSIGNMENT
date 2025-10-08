@@ -15,9 +15,6 @@ app.use(express.json({ limit: '6mb' }))
 const distDir = path.resolve(__dirname, 'client') // Vite builds to dist/client
 const webRoot = path.resolve(__dirname, '..')
 
-// Serve static files from the web root so we can open extra HTML pages
-app.use(express.static(webRoot))
-
 // Serve the React app built by Vite
 app.use('/assets', express.static(path.join(distDir, 'assets')))
 
@@ -41,6 +38,9 @@ app.get('/mac', (_req, res) => {
 app.get('/mac-opencv', (_req, res) => {
   res.sendFile(path.join(webRoot, 'mac-camera-opencv.html'))
 })
+
+// Finally, serve other static files from web root (but do not auto-serve index for '/')
+app.use(express.static(webRoot, { index: false }))
 
 // In-memory cache for latest frame (optional)
 let latestFrame: { image: string; w: number; h: number; ts: number } | null = null
