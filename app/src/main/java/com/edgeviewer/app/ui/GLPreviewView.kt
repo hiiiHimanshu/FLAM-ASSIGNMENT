@@ -10,17 +10,17 @@ class GLPreviewView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : GLSurfaceView(context, attrs) {
+
     private val renderer = EdgeRenderer()
 
     init {
         setEGLContextClientVersion(2)
         setRenderer(renderer)
-        renderMode = RENDERMODE_WHEN_DIRTY
+        renderMode = RENDERMODE_CONTINUOUSLY
     }
 
-    fun setFrameBitmap(bmp: Bitmap) {
-        renderer.setFrame(bmp)
-        requestRender()
+    fun setFrame(bitmap: Bitmap) {
+        renderer.setFrame(bitmap)
     }
 }
 
