@@ -19,6 +19,14 @@ app.get('/', (_req, res) => {
 })
 app.use('/dist', express.static(distDir))
 
+// Serve static files from web root (no index takeover)
+app.use(express.static(webRoot, { index: false }))
+
+// Optional webcam object-detection demo
+app.get('/webcam', (_req, res) => {
+  res.sendFile(path.join(webRoot, 'webcam-detect.html'))
+})
+
 // Accept frames as JSON: { image: "data:image/jpeg;base64,...", w, h }
 app.post('/frame', (req, res) => {
   const { image } = req.body || {}
