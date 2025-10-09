@@ -2,15 +2,14 @@
 
 A minimal Android + OpenCV + OpenGL ES pipeline with a companion TypeScript web viewer. Camera frames are processed in native C++ and rendered in real time on device, while a lightweight web app displays sample outputs and live stats.
 
+## Screenshots or GIF of the working app
 ##Sample(with Button to toggle between:
 Raw camera feed
 Edge-detected output)
-
 <img width="2970" height="1772" alt="image" src="https://github.com/user-attachments/assets/d08abfeb-c4b0-4fc2-a7cf-9ee2d9498eea" />
 <img width="2970" height="1772" alt="image" src="https://github.com/user-attachments/assets/dd163f4e-fe8b-4b82-87a7-b75eab676536" />
 
-
-## Sample screenshots
+# Sample screenshots
 <img width="3420" height="2214" alt="image" src="https://github.com/user-attachments/assets/4f7dab93-8b5a-4fea-837c-dfd8388eb850" />
 <img width="3420" height="2214" alt="image" src="https://github.com/user-attachments/assets/f24676a1-1a51-4bd8-b731-bfb5956f4bae" />
 
